@@ -6,14 +6,11 @@ from dotenv import load_dotenv
 from extract import (
     extract_sheet_pc,
     extract_sheet_pi,
-    extract_sheet_pi_2,
-    extract_sheet_pi_3
 )
 from transform import (
     transform_ventas_peri_collection,
     transform_ventas_peri_institute,
-    transform_ventas_peri_institute_2,
-    transform_ventas_peri_institute_3
+   
 )
 from load import load
 from logger import get_logger
@@ -77,51 +74,13 @@ def run_pipeline(year=None, month=None):
     else:
         df_sales_pi_final = transform_ventas_peri_institute(df_sales_pi_raw)
 
-    # =========================
-    # HOJA 3 – ventas hoja antigua PI
-    # =========================
- 
-    logger.info("Procesando hoja de VENTAS Peri Institute 2")
-
-    df_sales_pi2_raw = extract_sheet_pi_2(
-        os.getenv("Matricula_PI_ID"),
-        os.getenv("WORKSHEET_NAME_3"),
-        target_year,
-        target_month
-    )
-
-    if df_sales_pi2_raw.empty:
-        logger.warning("No hay ingresos este mes")
-        df_sales_pi2_final = pd.DataFrame()
-    else:
-        df_sales_pi2_final = transform_ventas_peri_institute_2(df_sales_pi2_raw)
-
-    # =========================
-    # HOJA 4 – ventas hoja matricula antigua PI
-    # =========================
- 
-    logger.info("Procesando hoja de VENTAS Peri Institute 3")
-
-    df_sales_pi3_raw = extract_sheet_pi_3(
-        os.getenv("Matricula_PI_ID"),
-        os.getenv("WORKSHEET_NAME_4"),
-        target_year,
-        target_month
-    )
-
-    if df_sales_pi3_raw.empty:
-        logger.warning("No hay ingresos este mes")
-        df_sales_pi3_final = pd.DataFrame()
-    else:
-        df_sales_pi3_final = transform_ventas_peri_institute_3(df_sales_pi3_raw)
 
         
     # =========================
     # CONSOLIDACIÓN FINAL
     # =========================
     df_final = pd.concat(
-        [df_sales_pi_final, df_sales_pc_final, df_sales_pi2_final, df_sales_pi3_final],
-        ignore_index=True
+        [df_sales_pi_final, df_sales_pc_final]
     )
 
     logger.info(f"Total registros consolidados: {len(df_final)}")
